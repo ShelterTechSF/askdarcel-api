@@ -11,6 +11,7 @@ class InstructionsController < ApplicationController
   def create
     instruction = params[:instruction]
     persisted_instruction = Instruction.create(service_id: instruction[:service_id], instruction: instruction[:instruction])
+    persisted_instruction.service&.reload&.index! if persisted_instruction.persisted? && Rails.configuration.x.algolia.enabled
     render status: :created, json: InstructionsPresenter.present(persisted_instruction)
   end
 

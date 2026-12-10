@@ -17,7 +17,8 @@ class InstructionsController < ApplicationController
   def update
     instruction = Instruction.find(params[:id])
     instruction.instruction = params[:instruction][:instruction]
-    instruction.save
+    saved = instruction.save
+    instruction.service&.reload&.index! if saved && Rails.configuration.x.algolia.enabled
 
     render status: :ok, json: InstructionsPresenter.present(instruction)
   end

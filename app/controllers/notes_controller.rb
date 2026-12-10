@@ -18,6 +18,11 @@ class NotesController < ApplicationController
   def destroy
     note = Note.find params[:id]
     note.delete
+
+    if Rails.configuration.x.algolia.enabled
+      note.resource&.reload&.index!
+      note.service&.reload&.index!
+    end
   end
 
   private
